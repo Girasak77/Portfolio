@@ -1013,3 +1013,54 @@ input:autofill {
 [aria-pressed="true"] .theme-switch > span {
   @apply translate-x-4 bg-gold;
 }
+
+/* Contact form topic picker (radio buttons styled as choice chips). */
+.topic-group {
+  @apply grid gap-2 sm:grid-cols-3;
+}
+.topic-option {
+  @apply flex cursor-pointer items-center gap-2.5 rounded-sm border border-white/15 bg-ink/60 px-3.5 py-3 text-sm font-bold text-stone-400 transition hover:border-gold/50 hover:text-cream;
+}
+.topic-option svg {
+  @apply text-stone-500 transition;
+}
+.topic-option:has(:checked) {
+  @apply border-gold bg-gold/10 text-cream;
+}
+.topic-option:has(:checked) svg {
+  @apply text-gold;
+}
+.topic-option:has(:focus-visible) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Scrollbar: slim, theme-colored, turns gold on hover. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--color-ink);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-cream) 22%, var(--color-ink));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold);
+}
+::-webkit-scrollbar-corner {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+/* Firefox (no ::-webkit-scrollbar support). */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: color-mix(in srgb, var(--color-cream) 25%, var(--color-ink)) var(--color-ink);
+    scrollbar-width: thin;
+  }
+}

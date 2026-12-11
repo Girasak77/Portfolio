@@ -1,6 +1,7 @@
 ---
 // Static site, no backend of its own. With a Web3Forms access key (src/data/site.ts) the form posts to Web3Forms
 // and the message arrives in my inbox; without one it falls back to opening the visitor's email app (mailto).
+import Icon from "./Icon.astro";
 import { profile } from "../data/profile";
 import { site } from "../data/site";
 import { type Lang, useTranslations } from "../i18n/utils";
@@ -12,6 +13,11 @@ interface Props {
 
 const { lang = "en", headingAs: Heading = "h3" } = Astro.props;
 const t = useTranslations(lang).form;
+const topics = [
+  { label: t.topicJob, icon: "briefcase" },
+  { label: t.topicFreelance, icon: "code" },
+  { label: t.topicOther, icon: "email" },
+] as const;
 const accessKey = site.contactForm.web3formsAccessKey;
 const direct = Boolean(accessKey);
 const inputClass =
@@ -40,14 +46,21 @@ const inputClass =
       <input name="email" type="email" required autocomplete="email" class={inputClass} placeholder={t.emailPlaceholder} />
     </label>
   </div>
-  <label class="mt-5 block text-sm text-stone-300">
-    {t.topic}
-    <select name="topic" class={inputClass}>
-      <option value={t.topicJob}>{t.topicJob}</option>
-      <option value={t.topicFreelance}>{t.topicFreelance}</option>
-      <option value={t.topicOther}>{t.topicOther}</option>
-    </select>
-  </label>
+  <!-- Topic: themed choice buttons (native radios) instead of a <select>, whose dropdown can't be styled. -->
+  <fieldset class="mt-5">
+    <legend class="text-sm text-stone-300">{t.topic}</legend>
+    <div class="topic-group mt-2">
+      {
+        topics.map((topic, i) => (
+          <label class="topic-option">
+            <input type="radio" name="topic" value={topic.label} checked={i === 0} class="sr-only" />
+            <Icon name={topic.icon} class="h-4 w-4 shrink-0" />
+            <span>{topic.label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
   <label class="mt-5 block text-sm text-stone-300">
     {t.message}
     <textarea name="message" required rows="5" class={inputClass} placeholder={t.messagePlaceholder}></textarea>
