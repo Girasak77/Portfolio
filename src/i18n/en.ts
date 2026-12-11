@@ -56,6 +56,8 @@ export const en = {
     additionalNote: "Studied or used in coursework and smaller exercises.",
     practices: "Engineering practices",
     all: "All",
+    coreShort: "Core",
+    additionalShort: "Additional",
     filterAria: "Filter skills",
   },
   education: {

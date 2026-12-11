@@ -58,6 +58,8 @@ export const th: UIStrings = {
     additionalNote: "ศึกษาหรือใช้งานในรายวิชาและแบบฝึกหัดขนาดเล็ก",
     practices: "แนวทางการพัฒนาซอฟต์แวร์",
     all: "ทั้งหมด",
+    coreShort: "หลัก",
+    additionalShort: "เพิ่มเติม",
     filterAria: "กรองทักษะ",
   },
   education: {

@@ -82,10 +82,10 @@ const GroupHeading = headingLevel === "h1" ? "h3" : "h4";
       <div class="skill-filter w-full sm:w-auto" role="group" aria-label={t.skills.filterAria}>
         <button type="button" data-filter-btn="all" aria-pressed="true"><Icon name="grid" class="filter-icon" />{t.skills.all}</button>
         <button type="button" data-filter-btn="core" aria-pressed="false">
-          <Icon name="star" class="filter-icon" />{t.skills.core}
+          <Icon name="star" class="filter-icon" /><span class="sm:hidden" aria-hidden="true">{t.skills.coreShort}</span><span class="max-sm:sr-only">{t.skills.core}</span>
         </button>
         <button type="button" data-filter-btn="additional" aria-pressed="false">
-          <Icon name="book" class="filter-icon" />{t.skills.additional}
+          <Icon name="book" class="filter-icon" /><span class="sm:hidden" aria-hidden="true">{t.skills.additionalShort}</span><span class="max-sm:sr-only">{t.skills.additional}</span>
         </button>
       </div>
     </div>
@@ -102,7 +102,19 @@ const GroupHeading = headingLevel === "h1" ? "h3" : "h4";
               <span class="skill-icon">
                 <Icon name={group.icon} class="h-5 w-5" />
               </span>
-              <span class="font-display text-sm text-stone-600" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {/* Skill count instead of an index number: core (star) + additional. */}
+              <span
+                class="skill-count"
+                title={`${group.core.length} ${t.skills.core}${group.additional.length ? ` · ${group.additional.length} ${t.skills.additional}` : ""}`}
+              >
+                <Icon name="star" class="h-3.5 w-3.5" />
+                <span class="text-cream">{group.core.length}</span>
+                {group.additional.length > 0 && <span class="skill-count-more">+{group.additional.length}</span>}
+                <span class="sr-only">
+                  {t.skills.core}
+                  {group.additional.length > 0 && `, ${group.additional.length} ${t.skills.additional}`}
+                </span>
+              </span>
             </div>
             <GroupHeading class="mt-4 font-display text-lg font-bold text-cream">{l(group.title, lang)}</GroupHeading>
             <ul class="mt-4 flex flex-wrap gap-2" aria-label={`${l(group.title, lang)} — ${t.skills.core}`}>
