@@ -17,8 +17,14 @@ export const site = {
    */
   analytics: {
     cloudflareToken: undefined as string | undefined,
-    goatcounterCode: undefined as string | undefined,
+    goatcounterCode: "jeerasak" as string | undefined,
   },
+
+  /**
+   * Google Search Console ownership check (HTML tag method): paste only the content="..." value
+   * from the <meta name="google-site-verification"> tag Google gives you.
+   */
+  googleSiteVerification: "giqEO1U0hyM8q4Psh3uGF-UBbMQsTFh1GlwQ5GNsvWs" as string | undefined,
 
   /**
    * Contact form delivery. Without a key the form opens the visitor's email app (mailto) as before.

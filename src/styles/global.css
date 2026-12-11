@@ -183,11 +183,6 @@ html[lang="th"] .section-title {
 }
 
 /* Header logo: monogram + "Jeerasak A." that reveals the full surname on hover/focus. */
-@property --bm-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
 .brand-mark {
   @apply relative grid h-9 w-9 shrink-0 grid-flow-col place-content-center overflow-hidden rounded-sm border border-gold/30 text-[13px] tracking-[-.02em] text-gold;
   transition:
@@ -196,26 +191,27 @@ html[lang="th"] .section-title {
     color 0.3s,
     box-shadow 0.4s;
 }
-/* A gold light that keeps tracing around the border. */
-.brand-mark::before {
-  content: "";
+/* A gold light that keeps tracing around the border.
+   A conic gradient spins via transform (GPU-composited, no per-frame repaint); the wrapper's mask keeps only a 1.5px ring. */
+.bm-trace {
   position: absolute;
   inset: 0;
   padding: 1.5px;
   border-radius: inherit;
-  background: conic-gradient(from var(--bm-angle), transparent 0 65%, rgba(217, 174, 84, 0.25) 75%, #f5d58a 90%, transparent 100%);
+  overflow: hidden;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: bm-trace 6s linear infinite;
   pointer-events: none;
 }
-@keyframes bm-trace {
-  to {
-    --bm-angle: 360deg;
-  }
+.bm-trace::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(transparent 0 65%, rgba(217, 174, 84, 0.25) 75%, #f5d58a 90%, transparent 100%);
+  animation: spin 6s linear infinite;
 }
 /* Light sweep: runs by itself every few seconds, and immediately on hover. */
 .brand-mark::after {
@@ -501,8 +497,8 @@ html[lang="th"] .section-title {
   height: 22rem;
   width: 22rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(217, 174, 84, 0.28), transparent 65%);
-  filter: blur(30px);
+  /* Soft edge comes from the gradient itself; a blur filter here was costly to repaint while it moves. */
+  background: radial-gradient(circle, rgba(217, 174, 84, 0.24), rgba(217, 174, 84, 0.08) 40%, transparent 70%);
   pointer-events: none;
   animation: orb-drift 22s ease-in-out infinite alternate;
 }
@@ -568,13 +564,16 @@ html[lang="th"] .section-title {
   transform: translate(calc(var(--px) * -14px), calc(var(--py) * -14px));
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* One-time light sweep across the project name. */
+/* Light sweep across the project name when the header is hovered.
+   (Not on load: animating background-position repaints the text every frame while the page is still loading.) */
 .ph-title {
-  background: linear-gradient(100deg, var(--color-cream) 40%, var(--shine-hi) 50%, var(--color-cream) 60%) 0 0 / 250% 100% no-repeat;
+  background: linear-gradient(100deg, var(--color-cream) 40%, var(--shine-hi) 50%, var(--color-cream) 60%) 100% 0 / 250% 100% no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: title-shine 2.4s 0.6s ease-in-out both;
+}
+.project-hero:hover .ph-title {
+  animation: title-shine 1.6s ease-in-out;
 }
 @keyframes title-shine {
   from {
@@ -613,8 +612,7 @@ html[lang="th"] .section-title {
   left: calc(var(--mx, 70%) - 7rem);
   top: -7rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(217, 174, 84, 0.3), transparent 65%);
-  filter: blur(18px);
+  background: radial-gradient(circle, rgba(217, 174, 84, 0.26), rgba(217, 174, 84, 0.08) 40%, transparent 70%);
   opacity: 0.45;
   transition:
     opacity 0.4s,
@@ -1062,5 +1060,17 @@ input:autofill {
   html {
     scrollbar-color: color-mix(in srgb, var(--color-cream) 25%, var(--color-ink)) var(--color-ink);
     scrollbar-width: thin;
+  }
+}
+
+/* Performance: let the browser skip layout/paint of sections far below the screen until they are scrolled near.
+   (Long Thai text is costly to lay out on low-end phones.) The size hint keeps the scrollbar roughly stable. */
+.scroll-section:not(#home) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
+}
+@media print {
+  .scroll-section {
+    content-visibility: visible;
   }
 }

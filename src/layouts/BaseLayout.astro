@@ -1,5 +1,12 @@
 ---
 // Shared layout: <head> SEO tags, header navigation, language switcher and footer for every page.
+import "../styles/fonts";
+// Fonts needed for the first screen (Thai too: even English pages show "ไทย"), preloaded so text is laid out once with the right font (not fallback, then again).
+import dmSans400 from "@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2?url";
+import dmSans700 from "@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2?url";
+import syne700 from "@fontsource/syne/files/syne-latin-700-normal.woff2?url";
+import notoThai400 from "@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2?url";
+import notoThai700 from "@fontsource/noto-sans-thai/files/noto-sans-thai-thai-700-normal.woff2?url";
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
 import { profile, socialLinks } from "../data/profile";
@@ -61,7 +68,13 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
     <title>{title}</title>
     <meta name="description" content={metaDescription} />
     <meta name="author" content={profile.name.en} />
+    {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
     <meta name="theme-color" content="#0b0b0c" data-theme-color />
+    {
+      [dmSans400, dmSans700, syne700, notoThai400, notoThai700].map((href) => (
+        <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+      ))
+    }
     {/* Apply the saved (or system) theme before first paint, so the page never flashes the wrong colors. */}
     <script is:inline>
       (() => {
@@ -123,12 +136,6 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
         <script is:inline async data-goatcounter={`https://${site.analytics.goatcounterCode}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
       )
     }
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Syne:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <a href="#main" class="skip-link no-print">{t.nav.skip}</a>
@@ -138,8 +145,8 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
       <header data-header class="no-print site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/75 backdrop-blur-md">
         <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <!-- Logo: "Jeerasak A." — on hover/focus the initial expands into the full surname. -->
-          <a href={localizedPath(lang)} class="brand group flex items-center gap-2 justify-self-start font-display text-lg font-bold sm:gap-3 sm:text-xl tracking-[-.04em] text-cream" aria-label={profile.name.en}>
-            <span class="brand-mark" aria-hidden="true"><span class="bm-letter bm-j">J</span><span class="bm-letter bm-a">A</span></span>
+          <a href={localizedPath(lang)} class="brand group flex items-center gap-2 justify-self-start font-display text-lg font-bold sm:gap-3 sm:text-xl tracking-[-.04em] text-cream" aria-label={`Jeerasak A. — ${profile.name.en}`}>
+            <span class="brand-mark" aria-hidden="true"><span class="bm-trace"></span><span class="bm-letter bm-j">J</span><span class="bm-letter bm-a">A</span></span>
             <span aria-hidden="true" class="brand-text flex items-baseline whitespace-nowrap">
               Jeerasak&nbsp;A<span class="brand-rest">akchantuek</span><span class="brand-dot text-gold">.</span>
             </span>
@@ -248,7 +255,7 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
                     class="grid h-10 w-10 place-items-center rounded-sm border border-white/10 text-stone-400 transition hover:border-gold/50 hover:text-gold"
                     {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
                   >
-                    <Icon name={link.id === "fastwork" ? "briefcase" : link.id === "linkedin" ? "external" : link.id} class="h-5 w-5" label={link.label} />
+                    <Icon name={link.id === "fastwork" ? "briefcase" : link.id} class="h-5 w-5" label={link.label} />
                   </a>
                 </li>
               ))

@@ -30,32 +30,33 @@ const GroupHeading = headingLevel === "h1" ? "h3" : "h4";
           src={profileImage}
           alt={t.about.imageAlt}
           widths={[360, 560, 800]}
+          quality={72}
           sizes="(min-width: 1024px) 26rem, 90vw"
           class="aspect-[4/5] w-full object-cover"
         />
       </div>
       <dl class="card divide-y divide-white/8 text-sm">
-        <div class="flex items-start gap-3 pb-4">
-          <Icon name="cap" class="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-          <div>
-            <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.education.label}</dt>
-            {
-              education.map((item) => (
-                <dd class="mt-1.5 text-cream">
-                  {l(item.institution, lang)}
-                  <span class="block text-stone-400">{l(item.program, lang)}</span>
-                  {item.period && <span class="block text-stone-500">{item.period}</span>}
-                </dd>
-              ))
-            }
-          </div>
+        <div class="relative pb-4 pl-8">
+          <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">
+            <Icon name="cap" class="absolute top-0.5 left-0 h-5 w-5 text-gold" />
+            {t.education.label}
+          </dt>
+          {
+            education.map((item) => (
+              <dd class="mt-1.5 text-cream">
+                {l(item.institution, lang)}
+                <span class="block text-stone-400">{l(item.program, lang)}</span>
+                {item.period && <span class="block text-stone-500">{item.period}</span>}
+              </dd>
+            ))
+          }
         </div>
-        <div class="flex items-start gap-3 pt-4">
-          <Icon name="pin" class="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-          <div>
-            <dt class="sr-only">{t.about.locationLabel}</dt>
-            <dd class="text-stone-300">{t.about.location}</dd>
-          </div>
+        <div class="relative pt-4 pl-8">
+          <dt class="sr-only">{t.about.locationLabel}</dt>
+          <dd class="text-stone-300">
+            <Icon name="pin" class="absolute top-[1.1rem] left-0 h-5 w-5 text-gold" />
+            {t.about.location}
+          </dd>
         </div>
       </dl>
     </div>

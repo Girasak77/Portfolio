@@ -46,7 +46,7 @@ const SubHeading = headingLevel === "h1" ? "h2" : "h3";
                 class="group flex min-w-0 flex-1 items-center gap-4 rounded-sm border border-white/10 px-4 py-3.5 transition hover:translate-x-1 hover:border-gold/50 hover:bg-white/[.02]"
                 {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
-                <Icon name={link.id === "email" || link.id === "github" ? link.id : link.id === "fastwork" ? "briefcase" : "external"} class="h-5 w-5 shrink-0 text-gold" />
+                <Icon name={link.id === "fastwork" ? "briefcase" : link.id} class="h-5 w-5 shrink-0 text-gold" />
                 <span class="min-w-0">
                   <span class="block text-xs text-stone-500">{link.label}</span>
                   <span class="block truncate font-bold text-cream group-hover:text-gold">{link.display}</span>

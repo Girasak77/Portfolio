@@ -69,14 +69,19 @@ export const socialLinks: SocialLink[] = [
   { id: "email", label: "Email", href: `mailto:${profile.email}`, primary: true, display: profile.email },
   { id: "github", label: "GitHub", href: "https://github.com/Girasak77", primary: true, display: "github.com/Girasak77" },
   {
+    id: "linkedin",
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/jeerasak-a-72b371452/",
+    primary: true,
+    display: "linkedin.com/in/jeerasak-a",
+  },
+  {
     id: "fastwork",
     label: "Fastwork",
     href: "https://fastwork.com/user/5jcxda",
     primary: true,
     display: "fastwork.com/user/5jcxda",
   },
-  // Add LinkedIn here once a real profile URL exists, e.g.
-  // { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/...", primary: true, display: "..." },
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/_girasak77", primary: false },
   { id: "facebook", label: "Facebook", href: "https://www.facebook.com/james.boll.7505", primary: false },
 ];
