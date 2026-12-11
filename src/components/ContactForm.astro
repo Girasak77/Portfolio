@@ -1,95 +1,127 @@
 ---
+// Static site, no backend of its own. With a Web3Forms access key (src/data/site.ts) the form posts to Web3Forms
+// and the message arrives in my inbox; without one it falls back to opening the visitor's email app (mailto).
+import { profile } from "../data/profile";
+import { site } from "../data/site";
+import { type Lang, useTranslations } from "../i18n/utils";
+
 interface Props {
-  lang?: "en" | "th";
+  lang?: Lang;
+  headingAs?: "h2" | "h3";
 }
 
-const { lang = "en" } = Astro.props;
-const isThai = lang === "th";
-const labels = isThai
-  ? {
-      name: "ชื่อของคุณ",
-      namePlaceholder: "ชื่อที่อยากให้เรียก",
-      email: "อีเมล",
-      emailPlaceholder: "you@company.com",
-      message: "เล่าเกี่ยวกับโปรเจกต์",
-      messagePlaceholder: "อยากคุยเรื่องโปรเจกต์ ฝึกงาน หรือโอกาสแบบไหน?",
-      send: "ส่งข้อความ",
-      subject: "ติดต่อจากเว็บไซต์ Portfolio ของ Jeerasak",
-      alert: "กรุณากรอกชื่อ อีเมล และข้อความก่อนส่งครับ",
-    }
-  : {
-      name: "Your name",
-      namePlaceholder: "How should I call you?",
-      email: "Email",
-      emailPlaceholder: "you@company.com",
-      message: "Tell me about your project",
-      messagePlaceholder: "Project, internship, or opportunity details",
-      send: "Send message",
-      subject: "Message from Jeerasak Portfolio",
-      alert: "Please fill in your name, email, and message before sending.",
-    };
+const { lang = "en", headingAs: Heading = "h3" } = Astro.props;
+const t = useTranslations(lang).form;
+const accessKey = site.contactForm.web3formsAccessKey;
+const direct = Boolean(accessKey);
+const inputClass =
+  "mt-2 w-full rounded-sm border border-white/15 bg-ink/60 px-3.5 py-3 text-cream placeholder:text-stone-600 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold/50";
 ---
 
 <form
-  class="rounded-sm border border-white/10 bg-panel p-6 md:p-8"
+  class="card reveal md:p-8"
   data-contact-form
-  data-subject={labels.subject}
-  data-alert={labels.alert}
+  data-email={profile.email}
+  data-subject={t.subject}
+  data-alert={t.alert}
+  data-access-key={accessKey}
+  data-sending={t.sending}
+  aria-labelledby={`contact-form-title-${lang}`}
+  novalidate
 >
-  <label class="block text-xs text-stone-400">
-    {labels.name}
-    <input
-      name="name"
-      required
-      class="mt-2 w-full border-b border-white/15 bg-transparent py-3 text-cream outline-none focus:border-gold"
-      placeholder={labels.namePlaceholder}
-    />
+  <Heading id={`contact-form-title-${lang}`} class="font-display text-xl font-bold text-cream">{t.title}</Heading>
+  <div class="mt-6 grid gap-5 sm:grid-cols-2">
+    <label class="block text-sm text-stone-300">
+      {t.name}
+      <input name="name" required autocomplete="name" class={inputClass} placeholder={t.namePlaceholder} />
+    </label>
+    <label class="block text-sm text-stone-300">
+      {t.email}
+      <input name="email" type="email" required autocomplete="email" class={inputClass} placeholder={t.emailPlaceholder} />
+    </label>
+  </div>
+  <label class="mt-5 block text-sm text-stone-300">
+    {t.topic}
+    <select name="topic" class={inputClass}>
+      <option value={t.topicJob}>{t.topicJob}</option>
+      <option value={t.topicFreelance}>{t.topicFreelance}</option>
+      <option value={t.topicOther}>{t.topicOther}</option>
+    </select>
   </label>
-  <label class="mt-7 block text-xs text-stone-400">
-    {labels.email}
-    <input
-      name="email"
-      type="email"
-      required
-      class="mt-2 w-full border-b border-white/15 bg-transparent py-3 text-cream outline-none focus:border-gold"
-      placeholder={labels.emailPlaceholder}
-    />
+  <label class="mt-5 block text-sm text-stone-300">
+    {t.message}
+    <textarea name="message" required rows="5" class={inputClass} placeholder={t.messagePlaceholder}></textarea>
   </label>
-  <label class="mt-7 block text-xs text-stone-400">
-    {labels.message}
-    <textarea
-      name="message"
-      required
-      class="mt-2 min-h-28 w-full border-b border-white/15 bg-transparent py-3 text-cream outline-none focus:border-gold"
-      placeholder={labels.messagePlaceholder}></textarea>
-  </label>
-  <button
-    type="submit"
-    class="mt-8 rounded-full bg-gold px-6 py-3 text-xs font-bold tracking-widest text-ink transition hover:bg-cream"
-  >
-    {labels.send}
-  </button>
+  <!-- Honeypot: hidden from people, bots fill it in and Web3Forms drops the message. -->
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <p class="mt-4 text-xs leading-5 text-stone-500">{direct ? t.hintDirect : t.hint}</p>
+  <p class="mt-3 hidden text-sm text-red-300" role="alert" data-form-error>{t.alert}</p>
+  <p class="mt-3 hidden rounded-sm border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200" role="status" data-form-success>{t.success}</p>
+  <p class="mt-3 hidden rounded-sm border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200" role="alert" data-form-failed>
+    {t.error} <a href={`mailto:${profile.email}`} class="font-bold underline">{profile.email}</a>
+  </p>
+  <button type="submit" class="btn-primary mt-5 disabled:cursor-wait disabled:opacity-60" data-submit>{direct ? t.sendDirect : t.send}</button>
 </form>
 
 <script is:inline>
   document.querySelectorAll("[data-contact-form]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
+    const show = (sel, on) => form.querySelector(sel)?.classList.toggle("hidden", !on);
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const data = new FormData(form);
-      const name = String(data.get("name") || "").trim();
-      const email = String(data.get("email") || "").trim();
-      const message = String(data.get("message") || "").trim();
+      const value = (key) => String(data.get(key) || "").trim();
+      const name = value("name");
+      const email = value("email");
+      const topic = value("topic");
+      const message = value("message");
+      show("[data-form-success]", false);
+      show("[data-form-failed]", false);
 
-      if (!name || !email || !message) {
-        alert(form.dataset.alert);
+      if (!name || !email || !message || !form.elements.email.checkValidity()) {
+        show("[data-form-error]", true);
+        (name ? (email && form.elements.email.checkValidity() ? form.elements.message : form.elements.email) : form.elements.name).focus();
+        return;
+      }
+      show("[data-form-error]", false);
+      const subject = `${form.dataset.subject} — ${topic}`;
+
+      // No access key configured: open the visitor's email app.
+      if (!form.dataset.accessKey) {
+        const body = `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`;
+        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         return;
       }
 
-      const subject = encodeURIComponent(form.dataset.subject || "Portfolio contact");
-      const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-      );
-      window.location.href = `mailto:giresnext@gmail.com?subject=${subject}&body=${body}`;
+      // Web3Forms: send directly.
+      const button = form.querySelector("[data-submit]");
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = form.dataset.sending;
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: form.dataset.accessKey,
+            subject,
+            from_name: "Portfolio website",
+            name,
+            email,
+            topic,
+            message,
+            botcheck: data.get("botcheck") ? true : "",
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || res.statusText);
+        form.reset();
+        show("[data-form-success]", true);
+      } catch {
+        show("[data-form-failed]", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
     });
   });
 </script>

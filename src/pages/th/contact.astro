@@ -1,26 +1,12 @@
 ---
-// หน้าติดต่อภาษาไทย: ฟอร์มจะเปิดอีเมลพร้อมข้อมูลที่กรอกไว้
+// Standalone /contact page (th). Reuses the same section component as the home page.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ContactForm from "../../components/ContactForm.astro";
+import Contact from "../../components/sections/Contact.astro";
+import { useTranslations } from "../../i18n/utils";
+
+const t = useTranslations("th");
 ---
 
-<BaseLayout lang="th" title="ติดต่อ - Jeerasak"
-  ><section class="mx-auto max-w-7xl px-6 pt-16 md:px-10 md:pt-24">
-    <p class="eyebrow">04 / มาร่วมงานกัน</p><div
-      class="mt-5 grid gap-14 lg:grid-cols-2"
-    >
-      <div>
-        <h1 class="section-title">มาสร้างโปรเจกต์ด้วยกัน</h1><p
-          class="mt-7 max-w-md leading-7 text-stone-400"
-        >
-          ผมกำลังมองหาโอกาสฝึกงาน งานเว็บสำหรับเริ่มต้น และโปรเจกต์จริงที่ได้ใช้ทักษะ Frontend, Backend และฐานข้อมูล หากมีงานหรือไอเดียที่น่าสนใจ ยินดีพูดคุยและเรียนรู้ไปด้วยกันครับ
-        </p><a
-          href="mailto:giresnext@gmail.com"
-          class="mt-10 block font-display text-2xl text-gold underline decoration-gold/30 underline-offset-8"
-          >giresnext@gmail.com</a
-        >
-      </div>
-      <ContactForm lang="th" />
-    </div>
-  </section></BaseLayout
->
+<BaseLayout lang="th" pageTitle={t.meta.pages.contact} current="contact">
+  <Contact lang="th" headingLevel="h1" />
+</BaseLayout>

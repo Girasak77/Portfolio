@@ -1,0 +1,148 @@
+---
+import { Image } from "astro:assets";
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import profileImage from "../../assets/profile-portrait.jpg";
+import { profile } from "../../data/profile";
+import { education } from "../../data/education";
+import { engineeringPractices, skillGroups } from "../../data/skills";
+import { type Lang, l, useTranslations } from "../../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  headingLevel?: "h1" | "h2";
+}
+
+const { lang, headingLevel = "h2" } = Astro.props;
+const t = useTranslations(lang);
+// Keep heading levels sequential whether this renders on the home page (h2) or /about (h1).
+const SubHeading = headingLevel === "h1" ? "h2" : "h3";
+const GroupHeading = headingLevel === "h1" ? "h3" : "h4";
+---
+
+<section id="about" class="scroll-section mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-28" aria-labelledby="about-title">
+  <SectionHeading label={t.about.label} title={t.about.title} level={headingLevel} id="about-title" />
+
+  <div class="grid gap-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
+    <div class="space-y-6">
+      <div class="overflow-hidden rounded-sm border border-white/10 bg-panel">
+        <Image
+          src={profileImage}
+          alt={t.about.imageAlt}
+          widths={[360, 560, 800]}
+          sizes="(min-width: 1024px) 26rem, 90vw"
+          class="aspect-[4/5] w-full object-cover"
+        />
+      </div>
+      <dl class="card divide-y divide-white/8 text-sm">
+        <div class="flex items-start gap-3 pb-4">
+          <Icon name="cap" class="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.education.label}</dt>
+            {
+              education.map((item) => (
+                <dd class="mt-1.5 text-cream">
+                  {l(item.institution, lang)}
+                  <span class="block text-stone-400">{l(item.program, lang)}</span>
+                  {item.period && <span class="block text-stone-500">{item.period}</span>}
+                </dd>
+              ))
+            }
+          </div>
+        </div>
+        <div class="flex items-start gap-3 pt-4">
+          <Icon name="pin" class="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+          <div>
+            <dt class="sr-only">{t.about.locationLabel}</dt>
+            <dd class="text-stone-300">{t.about.location}</dd>
+          </div>
+        </div>
+      </dl>
+    </div>
+
+    <div>
+      <div class="max-w-2xl space-y-5 text-base leading-8 text-stone-400">
+        {l(profile.about, lang).map((paragraph, i) => <p class:list={[i === 0 && "text-lg text-stone-300"]}>{paragraph}</p>)}
+      </div>
+      <ul class="mt-8 flex flex-wrap gap-2" aria-label={t.about.interests}>
+        {profile.interests.map((interest) => <li class="tag-pill">{interest}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Skills: grouped by area, split by evidence (core vs additional). No percentages or progress bars.
+       Filter buttons and card glow are progressive enhancements; everything is visible without JavaScript. -->
+  <div id="skills" class="scroll-section mt-20 md:mt-24" data-skills data-filter="all">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow">{t.skills.label}</p>
+        <SubHeading class="mt-3 font-display text-2xl font-bold tracking-[-.03em] text-cream md:text-3xl">{t.skills.title}</SubHeading>
+      </div>
+      <div class="skill-filter w-full sm:w-auto" role="group" aria-label={t.skills.filterAria}>
+        <button type="button" data-filter-btn="all" aria-pressed="true"><Icon name="grid" class="filter-icon" />{t.skills.all}</button>
+        <button type="button" data-filter-btn="core" aria-pressed="false">
+          <Icon name="star" class="filter-icon" />{t.skills.core}
+        </button>
+        <button type="button" data-filter-btn="additional" aria-pressed="false">
+          <Icon name="book" class="filter-icon" />{t.skills.additional}
+        </button>
+      </div>
+    </div>
+    <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-stone-500">
+      <div><dt class="inline text-stone-300">{t.skills.core}: </dt><dd class="inline">{t.skills.coreNote}</dd></div>
+      <div><dt class="inline text-stone-300">{t.skills.additional}: </dt><dd class="inline">{t.skills.additionalNote}</dd></div>
+    </dl>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        skillGroups.map((group, i) => (
+          <article class="skill-card fx-card reveal" style={`--delay:${i * 70}ms`}>
+            <div class="flex items-center justify-between">
+              <span class="skill-icon">
+                <Icon name={group.icon} class="h-5 w-5" />
+              </span>
+              <span class="font-display text-sm text-stone-600" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <GroupHeading class="mt-4 font-display text-lg font-bold text-cream">{l(group.title, lang)}</GroupHeading>
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label={`${l(group.title, lang)} — ${t.skills.core}`}>
+              {group.core.map((skill) => <li class="chip chip-core skill-chip" data-kind="core">{skill}</li>)}
+            </ul>
+            {group.additional.length > 0 && (
+              <div class="skill-additional mt-5 border-t border-dashed border-white/10 pt-4">
+                <p class="text-[11px] font-bold text-stone-500">{t.skills.additional}</p>
+                <ul class="mt-2.5 flex flex-wrap gap-2" aria-label={`${l(group.title, lang)} — ${t.skills.additional}`}>
+                  {group.additional.map((skill) => <li class="chip chip-muted skill-chip" data-kind="additional">{skill}</li>)}
+                </ul>
+              </div>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    <article class="skill-card fx-card reveal mt-4 md:flex md:items-start md:gap-8" style={`--delay:${skillGroups.length * 70}ms`}>
+      <div class="flex shrink-0 items-center gap-3 md:w-56">
+        <span class="skill-icon"><Icon name="layers" class="h-5 w-5" /></span>
+        <GroupHeading class="font-display text-lg font-bold text-cream">{t.skills.practices}</GroupHeading>
+      </div>
+      <ul class="mt-4 flex flex-wrap gap-2 md:mt-1">
+        {engineeringPractices.map((item) => <li class="chip chip-core skill-chip" data-kind="core">{item}</li>)}
+      </ul>
+    </article>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-skills]").forEach((root) => {
+      // Filter: All / Core / Additional. Non-matching chips are dimmed, not hidden, so nothing jumps.
+      const buttons = root.querySelectorAll("[data-filter-btn]");
+      buttons.forEach((btn) =>
+        btn.addEventListener("click", () => {
+          root.dataset.filter = btn.dataset.filterBtn;
+          buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        }),
+      );
+    });
+  })();
+</script>

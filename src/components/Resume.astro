@@ -1,0 +1,147 @@
+---
+// One-page resume built from the same data files as the site, so it never drifts out of date.
+// On screen it looks like a sheet of paper; when printed (or saved as PDF) only the sheet is output.
+import Icon from "./Icon.astro";
+import { profile, socialLinks } from "../data/profile";
+import { experience } from "../data/experience";
+import { education } from "../data/education";
+import { projects } from "../data/projects";
+import { engineeringPractices, skillGroups } from "../data/skills";
+import { site } from "../data/site";
+import { type Lang, l, useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const r = t.resume;
+const contacts = socialLinks.filter((s) => s.primary);
+const siteLabel = site.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+---
+
+<section class="mx-auto max-w-[56rem] px-4 pb-20 pt-10 sm:px-6 md:pt-14 print:max-w-none print:p-0">
+  <div class="no-print hero-in mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="eyebrow">{r.title}</p>
+      <p class="mt-2 text-sm text-stone-400">{r.hint}</p>
+    </div>
+    <button type="button" class="btn-primary" data-print>
+      <Icon name="file" class="h-4 w-4" />
+      {r.print}
+    </button>
+  </div>
+
+  <article class="resume-sheet hero-in" style="--delay:100ms">
+    <!-- Header -->
+    <header class="border-b-2 border-[#b08a3e] pb-5">
+      <h1 class="text-[28px] font-bold leading-tight tracking-[-.01em] text-black">{profile.name[lang]}</h1>
+      {lang === "th" && <p class="text-sm text-stone-600">{profile.name.en} ({profile.nickname})</p>}
+      <p class="mt-1 text-[15px] font-bold text-[#8a6a2b]">{profile.role} · {profile.secondaryRole}</p>
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-stone-700">
+        {
+          contacts.map((c) => (
+            <li>
+              <a href={c.href} class="hover:underline">{c.display}</a>
+            </li>
+          ))
+        }
+        <li><a href={site.url} class="hover:underline">{siteLabel}</a></li>
+        <li>{t.about.location}</li>
+      </ul>
+    </header>
+
+    <!-- Summary -->
+    <section class="resume-section">
+      <h2>{r.summary}</h2>
+      <p>{l(profile.intro, lang)[0]}</p>
+    </section>
+
+    <!-- Experience -->
+    <section class="resume-section">
+      <h2>{r.experience}</h2>
+      {
+        experience.map((item) => (
+          <div class="resume-item">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3>{l(item.title, lang)}</h3>
+              <span class="text-[12px] text-stone-600">{l(item.period, lang)}</span>
+            </div>
+            {item.summary && <p class="mt-1">{l(item.summary, lang)}</p>}
+            <ul class="resume-list">
+              {l(item.points, lang).map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Projects -->
+    <section class="resume-section">
+      <h2>{r.projects}</h2>
+      {
+        projects.map((p) => (
+          <div class="resume-item">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3>
+                {p.name}
+                <span class="font-normal text-stone-600"> — {l(p.category, lang)}</span>
+              </h3>
+              {p.status && <span class="text-[12px] text-stone-600">{t.projects.status[p.status]}</span>}
+            </div>
+            <p class="mt-0.5">{l(p.summary, lang)}</p>
+            <p class="mt-0.5 text-[12px] text-stone-600">{p.stack.join(" · ")}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Skills -->
+    <section class="resume-section">
+      <h2>{r.skills}</h2>
+      <dl class="grid gap-1.5">
+        {
+          skillGroups.map((g) => (
+            <div class="grid grid-cols-[9.5rem_1fr] gap-3">
+              <dt class="font-bold text-black">{l(g.title, lang)}</dt>
+              <dd>
+                {g.core.join(", ")}
+                {g.additional.length > 0 && (
+                  <span class="text-stone-600">
+                    {" "}
+                    ({r.additional}: {g.additional.join(", ")})
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))
+        }
+        <div class="grid grid-cols-[9.5rem_1fr] gap-3">
+          <dt class="font-bold text-black">{r.practices}</dt>
+          <dd>{engineeringPractices.join(", ")}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Education -->
+    <section class="resume-section">
+      <h2>{r.education}</h2>
+      {
+        education.map((e) => (
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3>{l(e.institution, lang)}</h3>
+            {e.period && <span class="text-[12px] text-stone-600">{e.period}</span>}
+            <p class="w-full">{l(e.program, lang)}</p>
+          </div>
+        ))
+      }
+    </section>
+  </article>
+</section>
+
+<script is:inline>
+  document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));
+</script>

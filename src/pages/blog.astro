@@ -1,15 +1,21 @@
 ---
-// This is not a blog page. It keeps legacy /blog links from becoming a 404.
+// No articles yet, so the blog is hidden from navigation and this URL redirects home.
+// Replace this file with a real blog page once there are published posts.
+import { localizedPath } from "../i18n/utils";
+
+const home = localizedPath("en");
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=/" />
-    <link rel="canonical" href="/" />
-    <title>Returning to home</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${home}`} />
+    <link rel="canonical" href={home} />
+    <title>Jeerasak Aakchantuek</title>
   </head>
   <body>
-    <p>Returning to <a href="/">home</a>...</p>
+    <p><a href={home}>Jeerasak Aakchantuek — Full-stack Developer</a></p>
   </body>
 </html>

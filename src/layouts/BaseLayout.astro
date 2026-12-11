@@ -1,203 +1,392 @@
 ---
-// Layout กลาง: ใช้ควบคุมเมนู ปุ่มสลับภาษา และ footer ของทุกหน้า
+// Shared layout: <head> SEO tags, header navigation, language switcher and footer for every page.
 import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import { profile, socialLinks } from "../data/profile";
+import { site } from "../data/site";
+import { type Lang, alternatePath, localizedPath, useTranslations } from "../i18n/utils";
 
 interface Props {
-  title?: string;
+  lang?: Lang;
+  /** Page name prefixed to the site title, e.g. "Projects". Omit on the home page. */
+  pageTitle?: string;
   description?: string;
-  lang?: "en" | "th";
+  /** Highlights the matching nav item on standalone pages. */
+  current?: "about" | "projects" | "contact" | "resume";
+  /** For the 404 page: no canonical / hreflang, and keep it out of search results. */
+  noindex?: boolean;
+  /** Share image file name in public/og/ without language suffix, e.g. "nubtang". Defaults to "default". */
+  ogCard?: string;
 }
-const {
-  title = "Jeerasak — Web Developer",
-  description = "Portfolio of Jeerasak Eakchantuek, an IT student focused on web and full-stack development.",
-  lang = "en",
-} = Astro.props;
-// lang = "th" สำหรับหน้าไทย และ "en" สำหรับหน้าอังกฤษ
+
+const { lang = "en", pageTitle, description, current, noindex = false, ogCard = "default" } = Astro.props;
+const t = useTranslations(lang);
 const isThai = lang === "th";
+const title = pageTitle ? `${pageTitle} | ${t.meta.title}` : t.meta.title;
+const metaDescription = description ?? t.meta.description;
+
 const path = Astro.url.pathname;
-// BASE_URL จะเป็น / ระหว่างพัฒนา และ /Portfolio/ บน GitHub Pages
-const root = import.meta.env.BASE_URL;
-const base = isThai ? `${root}th` : root.replace(/\/$/, "");
-// ข้อความเมนูจะแสดงตามภาษาของหน้าปัจจุบัน
-const labels = isThai
-  ? {
-      home: "หน้าแรก",
-      profile: "ประวัติ",
-      work: "ผลงาน",
-      contact: "ติดต่อ",
-      talk: "คุยกัน",
-      switch: "EN",
-      footer: "© 2026 Jeerasak Eakchantuek. สร้างสรรค์จากกรุงเทพฯ",
-    }
-  : {
-      home: "Home",
-      profile: "Profile",
-      work: "Work",
-      contact: "Contact",
-      talk: "Let's talk",
-      switch: "ไทย",
-      footer: "© 2026 Jeerasak Eakchantuek. Crafted in Bangkok.",
-    };
-// เมนูหลักชี้ไปยัง section ของหน้าแรก เพื่อเลื่อนแบบ one-page
-const scrollRoot = isThai ? `${root}th/` : root;
-const links = [
-  [labels.home, `${scrollRoot}#home`],
-  [labels.profile, `${scrollRoot}#profile`],
-  [labels.work, `${scrollRoot}#work`],
-  [labels.contact, `${scrollRoot}#contact`],
+const otherLang: Lang = isThai ? "en" : "th";
+const siteUrl = Astro.site ?? new URL(site.url);
+const canonical = new URL(path, siteUrl).href;
+const alternates = {
+  en: new URL(alternatePath(path, "en"), siteUrl).href,
+  th: new URL(alternatePath(path, "th"), siteUrl).href,
+};
+// The 404 page has no translated twin, so its language switch goes to the other language's home.
+const switchHref = noindex ? localizedPath(otherLang) : alternatePath(path, otherLang);
+// Pre-rendered 1200×630 cards in public/og/ (regenerate with scripts/generate-og.mjs).
+const ogImageUrl = new URL(`${import.meta.env.BASE_URL}og/${ogCard}-${lang}.png`, siteUrl).href;
+
+// Blog is hidden until real articles exist (see src/pages/blog.astro).
+const navItems = [
+  { key: "home", label: t.nav.home, href: localizedPath(lang, "#home") },
+  { key: "about", label: t.nav.about, href: localizedPath(lang, "#about") },
+  { key: "experience", label: t.nav.experience, href: localizedPath(lang, "#experience") },
+  { key: "projects", label: t.nav.projects, href: localizedPath(lang, "#projects") },
+  { key: "services", label: t.nav.services, href: localizedPath(lang, "#services") },
+  { key: "contact", label: t.nav.contact, href: localizedPath(lang, "#contact") },
 ];
-// ลิงก์ภาษาเป็น static link ปกติ ไม่ใช้ JavaScript
-const languageLink = isThai ? root : `${root}th/`;
+const year = new Date().getFullYear();
+// Public visitor counter (GoatCounter). In dev without a code, a sample number shows so the design can be previewed.
+const counterCode = site.analytics.goatcounterCode;
+const showCounter = Boolean(counterCode) || import.meta.env.DEV;
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="author" content={profile.name.en} />
+    <meta name="theme-color" content="#0b0b0c" data-theme-color />
+    {/* Apply the saved (or system) theme before first paint, so the page never flashes the wrong colors. */}
+    <script is:inline>
+      (() => {
+        let theme = "dark";
+        try {
+          theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        } catch {}
+        document.documentElement.dataset.theme = theme;
+        if (theme === "light") document.querySelector("[data-theme-color]")?.setAttribute("content", "#f6f2ea");
+      })();
+    </script>
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={alternates.en} />
+          <link rel="alternate" hreflang="th" href={alternates.th} />
+          <link rel="alternate" hreflang="x-default" href={alternates.en} />
+        </>
+      )
+    }
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap.xml`} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name.en} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={t.meta.locale} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: profile.name.en,
+      alternateName: [profile.name.th, profile.nickname],
+      jobTitle: profile.role,
+      url: site.url,
+      email: `mailto:${profile.email}`,
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Buriram Rajabhat University" },
+      sameAs: socialLinks.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+    })} />
+
+    {/* Privacy-friendly analytics: only in production builds, only when an ID is set in src/data/site.ts. */}
+    {
+      import.meta.env.PROD && site.analytics.cloudflareToken && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })} />
+      )
+    }
+    {
+      import.meta.env.PROD && site.analytics.goatcounterCode && (
+        <script is:inline async data-goatcounter={`https://${site.analytics.goatcounterCode}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
+      )
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Syne:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Syne:wght@600;700&display=swap"
       rel="stylesheet"
     />
-    <title>{title}</title>
   </head>
-  <body class:list={{ 'font-["Noto_Sans_Thai"]': isThai }}>
-    <div class="relative min-h-screen overflow-hidden">
-      <!-- กริดพื้นหลังแบบ editorial ทำให้ทุกหน้าดูมีเลเยอร์มากขึ้น -->
-      <div
-        class="page-grid pointer-events-none absolute inset-x-0 top-0 h-[42rem]"
-      >
-      </div>
-      <!-- Header: โลโก้ เมนู และปุ่มสลับภาษา -->
-      <header
-        class="fixed inset-x-0 top-0 z-50 flex w-full items-center justify-between gap-3 border-b border-white/10 bg-ink/65 px-5 py-4 shadow-[0_8px_30px_rgba(0,0,0,.16)] backdrop-blur-md sm:px-6 md:px-10 lg:px-[max(2.5rem,calc((100vw-80rem)/2))]"
-      >
-        <a
-          href={base || "/"}
-          class="font-display text-xl font-bold tracking-[-.06em] text-gold sm:text-2xl"
-          >Portfolio<span class="text-gold">.</span></a
-        >
-        <nav class="hidden items-center gap-6 md:flex">
-          {
-            links.map(([label, href]) => (
-              <a
-                href={href}
-                class:list={[
-                  "text-sm font-bold uppercase tracking-[.13em] transition",
-                  path === href ||
-                  (href.endsWith("/") && path === href.slice(0, -1))
-                    ? "text-gold"
-                    : "text-stone-500 hover:text-cream",
-                ]}
-              >
-                {label}
-              </a>
-            ))
-          }
-        </nav>
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a
-            href={languageLink}
-            class="text-xs font-bold uppercase tracking-[.12em] text-stone-400 hover:text-gold sm:text-sm"
-            >{labels.switch}</a
-          ><a
-            href={`${scrollRoot}#contact`}
-            class="rounded-full border border-gold/60 px-4 py-2.5 text-xs font-bold uppercase tracking-[.12em] text-gold transition hover:bg-gold hover:text-ink sm:text-sm sm:tracking-[.16em]"
-            >{labels.talk}</a
-          >
+  <body>
+    <a href="#main" class="skip-link no-print">{t.nav.skip}</a>
+    <div class="relative min-h-screen overflow-x-clip">
+      <div class="page-grid no-print pointer-events-none absolute inset-x-0 top-0 h-[42rem]" aria-hidden="true"></div>
+
+      <header data-header class="no-print site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/75 backdrop-blur-md">
+        <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <!-- Logo: "Jeerasak A." — on hover/focus the initial expands into the full surname. -->
+          <a href={localizedPath(lang)} class="brand group flex items-center gap-2 justify-self-start font-display text-lg font-bold sm:gap-3 sm:text-xl tracking-[-.04em] text-cream" aria-label={profile.name.en}>
+            <span class="brand-mark" aria-hidden="true"><span class="bm-letter bm-j">J</span><span class="bm-letter bm-a">A</span></span>
+            <span aria-hidden="true" class="brand-text flex items-baseline whitespace-nowrap">
+              Jeerasak&nbsp;A<span class="brand-rest">akchantuek</span><span class="brand-dot text-gold">.</span>
+            </span>
+          </a>
+
+          <nav class="hidden lg:block" aria-label={t.nav.primaryAria}>
+            <ul class="flex items-center gap-7">
+              {
+                navItems.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class:list={["nav-link", current === item.key && "text-gold"]}
+                      aria-current={current === item.key ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+
+          <div class="flex items-center gap-2 justify-self-end sm:gap-3">
+            <button type="button" class="theme-toggle hidden sm:grid" data-theme-toggle aria-label={t.nav.themeAria} title={t.nav.themeAria} aria-pressed="false">
+              <Icon name="sun" class="theme-sun h-[18px] w-[18px]" />
+              <Icon name="moon" class="theme-moon h-[18px] w-[18px]" />
+            </button>
+            {
+              showCounter && (
+                <span
+                  class="view-count"
+                  data-view-count={counterCode ? `https://${counterCode}.goatcounter.com/counter/TOTAL.json` : undefined}
+                  data-lang={lang}
+                  title={t.nav.views}
+                  hidden={Boolean(counterCode)}
+                >
+                  <Icon name="eye" class="h-4 w-4" />
+                  <span data-count>{counterCode ? "" : "1,284"}</span>
+                  <span class="sr-only">{t.nav.views}</span>
+                </span>
+              )
+            }
+            <a
+              href={switchHref}
+              hreflang={otherLang}
+              lang={otherLang}
+              aria-label={t.nav.switchAria}
+              class="rounded-sm px-1.5 py-1.5 text-sm font-bold text-stone-400 transition hover:text-gold sm:px-2"
+            >
+              {t.nav.switchLabel}
+            </a>
+            <a href={localizedPath(lang, "#contact")} class="hidden rounded-full border border-gold/60 px-4 py-2 text-sm font-bold text-gold transition hover:bg-gold hover:text-ink sm:inline-block">
+              {t.nav.hire}
+            </a>
+
+            <!-- Mobile menu: native <details>, works without JavaScript. -->
+            <details class="mobile-menu relative lg:hidden">
+              <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-sm border border-white/15 text-cream" aria-label={t.nav.menu}>
+                <svg class="menu-open h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                <svg class="menu-close hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </summary>
+              <nav class="absolute right-0 top-12 w-60 rounded-sm border border-white/10 bg-panel p-2 shadow-2xl" aria-label={t.nav.primaryAria}>
+                <ul>
+                  {
+                    navItems.map((item) => (
+                      <li>
+                        <a
+                          href={item.href}
+                          class:list={["block rounded-sm px-4 py-3 font-bold text-stone-300 hover:bg-white/5 hover:text-gold", current === item.key && "text-gold"]}
+                          aria-current={current === item.key ? "page" : undefined}
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <button type="button" class="mt-1 flex w-full items-center justify-between rounded-sm border-t border-white/10 px-4 py-3 font-bold text-stone-300 hover:bg-white/5 hover:text-gold sm:hidden" data-theme-toggle aria-label={t.nav.themeAria} aria-pressed="false">
+                  {t.nav.theme}
+                  <span class="theme-switch" aria-hidden="true"><span></span></span>
+                </button>
+              </nav>
+            </details>
+          </div>
         </div>
       </header>
-      <!-- เมนูมือถือ: ใช้ลิงก์ปกติและเลื่อนแนวนอนได้โดยไม่ใช้ JavaScript -->
-      <nav
-        class="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-5 pb-4 pt-20 text-sm font-bold uppercase tracking-[.12em] text-stone-500 md:hidden"
-      >
-        {
-          links.map(([label, href]) => (
-            <a
-              href={href}
-              class:list={[
-                "shrink-0 py-2 transition",
-                path === href ||
-                (href.endsWith("/") && path === href.slice(0, -1))
-                  ? "text-gold"
-                  : "hover:text-cream",
-              ]}
-            >
-              {label}
-            </a>
-          ))
-        }
-      </nav>
-      <!-- slot คือจุดที่เนื้อหาจากแต่ละหน้าจะถูกวาง -->
-      <!-- เลขกำกับด้านข้าง: องค์ประกอบตกแต่งที่แสดงเฉพาะหน้าจอใหญ่ -->
-      <div
-        class="pointer-events-none fixed bottom-8 left-5 hidden -rotate-90 text-[9px] font-bold uppercase tracking-[.28em] text-stone-600 xl:block"
-      >
-        Jeerasak / Web development / 2026
-      </div>
-      <main class="relative pt-4 md:pt-24"><slot /></main>
-      <!-- Footer กลาง: เปลี่ยน social link ได้ที่จุดเดียว -->
-      <footer
-        class="mx-auto mt-24 max-w-7xl border-t border-white/10 px-6 py-8 md:px-10"
-      >
-        <div
-          class="flex flex-col gap-4 text-xs text-stone-500 md:flex-row md:items-center md:justify-between"
-        >
-          <p>{labels.footer}</p><div class="flex gap-5 text-xl">
-            <a href="mailto:giresnext@gmail.com"
-              ><svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="1em"
-                height="1em"
-                viewBox="0 0 24 24"
-                ><path d="M0 0h24v24H0z" fill="none"></path><path
-                  fill="currentColor"
-                  d="M20 18h-2V9.25L12 13L6 9.25V18H4V6h1.2l6.8 4.25L18.8 6H20m0-2H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"
-                ></path></svg
-              ></a
-            >
-            <a href="https://github.com/Girasak77"
-              ><svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="1em"
-                height="1em"
-                viewBox="0 0 24 24"
-                ><path d="M0 0h24v24H0z" fill="none"></path><path
-                  fill="currentColor"
-                  d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"
-                ></path></svg
-              ></a
-            >
-            <a href="https://www.instagram.com/_zxnai.p77/"
-              ><svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="1em"
-                height="1em"
-                viewBox="0 0 24 24"
-                ><path d="M0 0h24v24H0z" fill="none"></path><path
-                  fill="currentColor"
-                  d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3"
-                ></path></svg
-              ></a
-            >
-            <a href="https://www.facebook.com/james.boll.7505"
-              ><svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="1em"
-                height="1em"
-                viewBox="0 0 24 24"
-                ><path d="M0 0h24v24H0z" fill="none"></path><path
-                  fill="currentColor"
-                  d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95"
-                ></path></svg
-              ></a
-            >
+
+      <div class="scroll-progress no-print" aria-hidden="true"><span data-progress></span></div>
+
+      <main id="main" class="relative pt-[4.25rem] print:pt-0" tabindex="-1"><slot /></main>
+
+      <footer class="no-print mx-auto max-w-7xl border-t border-white/10 px-6 py-10 md:px-10">
+        <div class="flex flex-col gap-6 text-sm text-stone-500 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="font-display font-bold text-cream">{profile.name[lang]}</p>
+            <p class="mt-1">{profile.role} · © {year} {profile.name.en}. {t.footer.rights}</p>
+            <p class="mt-1 text-xs text-stone-600">{t.footer.built}</p>
           </div>
+          <ul class="flex gap-4" aria-label={t.footer.social}>
+            {
+              socialLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="grid h-10 w-10 place-items-center rounded-sm border border-white/10 text-stone-400 transition hover:border-gold/50 hover:text-gold"
+                    {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
+                  >
+                    <Icon name={link.id === "fastwork" ? "briefcase" : link.id === "linkedin" ? "external" : link.id} class="h-5 w-5" label={link.label} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </footer>
     </div>
+
+    <a href="#main" data-to-top class="to-top no-print" aria-label={t.nav.toTop}>
+      <Icon name="arrowDown" class="h-5 w-5 rotate-180" />
+    </a>
+
+    <script is:inline>
+      // Site-wide interactions. All are enhancements: content is fully visible without JavaScript.
+      (() => {
+        const root = document.documentElement;
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Light / dark theme toggle (choice is remembered).
+        const toggles = document.querySelectorAll("[data-theme-toggle]");
+        const syncToggles = () => toggles.forEach((b) => b.setAttribute("aria-pressed", String(root.dataset.theme === "light")));
+        syncToggles();
+        const applyTheme = (next) => {
+          root.dataset.theme = next;
+          document.querySelector("[data-theme-color]")?.setAttribute("content", next === "light" ? "#f6f2ea" : "#0b0b0c");
+          try {
+            localStorage.setItem("theme", next);
+          } catch {}
+          syncToggles();
+        };
+        toggles.forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const next = root.dataset.theme === "light" ? "dark" : "light";
+            // Every element switches at once (no per-element color transitions, which looked patchy)...
+            root.classList.add("theme-switching");
+            const done = () => requestAnimationFrame(() => root.classList.remove("theme-switching"));
+            if (reduce || !document.startViewTransition) {
+              applyTheme(next);
+              done();
+              return;
+            }
+            // ...and the new theme is revealed as a circle growing from the button.
+            const box = btn.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+            const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            const transition = document.startViewTransition(() => applyTheme(next));
+            transition.ready.then(() =>
+              root.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+              ),
+            );
+            transition.finished.finally(done);
+          }),
+        );
+
+        // 0. Public visitor counter: fetch the total from GoatCounter, then count up to it.
+        document.querySelectorAll("[data-view-count]").forEach(async (el) => {
+          const out = el.querySelector("[data-count]");
+          const fmt = new Intl.NumberFormat(el.dataset.lang === "th" ? "th-TH" : "en-US");
+          try {
+            const res = await fetch(el.dataset.viewCount);
+            if (!res.ok) return;
+            const total = Number(String((await res.json()).count).replace(/[^0-9]/g, ""));
+            if (!total) return;
+            el.hidden = false;
+            if (reduce) return void (out.textContent = fmt.format(total));
+            const start = performance.now();
+            const step = (now) => {
+              const p = Math.min(1, (now - start) / 1200);
+              out.textContent = fmt.format(Math.round(total * (1 - Math.pow(1 - p, 3))));
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          } catch {
+            // Counter is optional: stay hidden if GoatCounter can't be reached.
+          }
+        });
+
+        // 1. Reading progress bar, header state and back-to-top visibility.
+        const bar = document.querySelector("[data-progress]");
+        const header = document.querySelector("[data-header]");
+        const toTop = document.querySelector("[data-to-top]");
+        let ticking = false;
+        const onScroll = () => {
+          const max = root.scrollHeight - innerHeight;
+          const y = scrollY;
+          if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+          header?.toggleAttribute("data-scrolled", y > 12);
+          toTop?.toggleAttribute("data-visible", y > innerHeight * 0.9);
+          ticking = false;
+        };
+        addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+        onScroll();
+
+        // 2. Highlight the nav item of the section currently in view (home page only).
+        const navLinks = [...document.querySelectorAll("header nav a[href*='#']")];
+        const sections = [...new Set(navLinks.map((a) => a.hash.slice(1)))].map((id) => document.getElementById(id)).filter(Boolean);
+        if (sections.length > 1 && "IntersectionObserver" in window) {
+          const spy = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              navLinks.forEach((a) => a.classList.toggle("is-active", a.hash === `#${en.target.id}`));
+            });
+          }, { rootMargin: "-45% 0px -50% 0px" });
+          sections.forEach((s) => spy.observe(s));
+        }
+
+        // 3. Cursor-following glow on cards.
+        document.querySelectorAll(".fx-card").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            card.style.setProperty("--my", `${e.clientY - r.top}px`);
+          });
+        });
+
+        // 4. Reveal elements as they scroll into view.
+        if (reduce || !("IntersectionObserver" in window)) return;
+        root.classList.add("reveal-ready");
+        const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
+        }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      })();
+
+      // Close the mobile menu after choosing a section, and on Escape.
+      document.querySelectorAll(".mobile-menu").forEach((menu) => {
+        menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.removeAttribute("open")));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu.hasAttribute("open")) {
+            menu.removeAttribute("open");
+            menu.querySelector("summary")?.focus();
+          }
+        });
+      });
+    </script>
   </body>
 </html>

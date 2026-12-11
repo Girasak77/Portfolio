@@ -1,0 +1,110 @@
+---
+import ContactForm from "../ContactForm.astro";
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { socialLinks } from "../../data/profile";
+import { type Lang, useTranslations } from "../../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  headingLevel?: "h1" | "h2";
+}
+
+const { lang, headingLevel = "h2" } = Astro.props;
+const t = useTranslations(lang);
+const channels = socialLinks.filter((link) => link.primary);
+const SubHeading = headingLevel === "h1" ? "h2" : "h3";
+---
+
+<section id="contact" class="scroll-section mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-28" aria-labelledby="contact-title">
+  <SectionHeading label={t.contact.label} title={t.contact.title} intro={t.contact.text} level={headingLevel} id="contact-title" />
+
+  <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-14">
+    <div class="space-y-4">
+      <div class="card fx-card reveal">
+        <div class="flex items-center gap-3">
+          <Icon name="briefcase" class="h-5 w-5 text-gold" />
+          <SubHeading class="font-display text-lg font-bold text-cream">{t.contact.recruitersTitle}</SubHeading>
+        </div>
+        <p class="mt-2 text-[15px] leading-6 text-stone-400">{t.contact.recruitersText}</p>
+      </div>
+      <div class="card fx-card reveal">
+        <div class="flex items-center gap-3">
+          <Icon name="users" class="h-5 w-5 text-gold" />
+          <SubHeading class="font-display text-lg font-bold text-cream">{t.contact.clientsTitle}</SubHeading>
+        </div>
+        <p class="mt-2 text-[15px] leading-6 text-stone-400">{t.contact.clientsText}</p>
+      </div>
+
+      <SubHeading class="pt-4 text-[11px] font-bold uppercase tracking-[.18em] text-stone-500">{t.contact.channels}</SubHeading>
+      <ul class="space-y-2">
+        {
+          channels.map((link) => (
+            <li class="flex items-stretch gap-2">
+              <a
+                href={link.href}
+                class="group flex min-w-0 flex-1 items-center gap-4 rounded-sm border border-white/10 px-4 py-3.5 transition hover:translate-x-1 hover:border-gold/50 hover:bg-white/[.02]"
+                {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                <Icon name={link.id === "email" || link.id === "github" ? link.id : link.id === "fastwork" ? "briefcase" : "external"} class="h-5 w-5 shrink-0 text-gold" />
+                <span class="min-w-0">
+                  <span class="block text-xs text-stone-500">{link.label}</span>
+                  <span class="block truncate font-bold text-cream group-hover:text-gold">{link.display}</span>
+                </span>
+                <Icon name={link.href.startsWith("http") ? "external" : "arrowRight"} class="ml-auto h-4 w-4 shrink-0 text-stone-500 group-hover:text-gold" />
+              </a>
+              {
+                link.id === "email" && (
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy={link.display}
+                    data-label={t.contact.copy}
+                    data-done={t.contact.copied}
+                    aria-label={t.contact.copy}
+                    title={t.contact.copy}
+                  >
+                    <Icon name="copy" class="copy-icon h-5 w-5" />
+                    <Icon name="check" class="check-icon hidden h-5 w-5" />
+                  </button>
+                )
+              }
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <ContactForm lang={lang} headingAs={SubHeading} />
+  </div>
+</section>
+
+<p class="sr-only" aria-live="polite" data-copy-status></p>
+
+<script is:inline>
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const status = document.querySelector("[data-copy-status]");
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+      } catch {
+        // Older browsers / insecure context: fall back to a temporary selection.
+        const input = Object.assign(document.createElement("textarea"), { value: btn.dataset.copy });
+        document.body.append(input);
+        input.select();
+        document.execCommand("copy");
+        input.remove();
+      }
+      btn.toggleAttribute("data-copied", true);
+      btn.setAttribute("aria-label", btn.dataset.done);
+      btn.title = btn.dataset.done;
+      if (status) status.textContent = btn.dataset.done;
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.removeAttribute("data-copied");
+        btn.setAttribute("aria-label", btn.dataset.label);
+        btn.title = btn.dataset.label;
+      }, 1800);
+    });
+  });
+</script>

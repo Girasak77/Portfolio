@@ -1,0 +1,31 @@
+---
+// Custom 404. GitHub Pages serves dist/404.html for any unknown path under /Portfolio/.
+// The visitor's language is unknown, so the message is shown in English and Thai.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { localizedPath, useTranslations } from "../i18n/utils";
+
+const en = useTranslations("en").notFound;
+const th = useTranslations("th").notFound;
+---
+
+<BaseLayout lang="en" pageTitle={en.title} noindex>
+  <section class="mx-auto flex min-h-[70vh] max-w-7xl flex-col items-start justify-center px-6 py-20 md:px-10">
+    <p class="hero-in font-display text-[7rem] font-bold leading-none tracking-[-.06em] text-gold/90 md:text-[11rem]" aria-hidden="true">
+      4<span class="inline-block text-cream/20">0</span>4
+    </p>
+    <h1 class="hero-in mt-4 font-display text-3xl font-bold text-cream md:text-5xl" style="--delay:120ms">{en.title}</h1>
+    <p class="hero-in mt-2 text-xl text-stone-400" lang="th" style="--delay:160ms">{th.title}</p>
+    <p class="hero-in mt-6 max-w-lg leading-7 text-stone-400" style="--delay:240ms">
+      {en.text}<br /><span lang="th">{th.text}</span>
+    </p>
+    <div class="hero-in mt-9 flex flex-wrap gap-3" style="--delay:320ms">
+      <a href={localizedPath("en")} class="btn-primary">
+        {en.home}
+        <Icon name="arrowRight" class="h-4 w-4" />
+      </a>
+      <a href={localizedPath("th")} class="btn-secondary" lang="th">{th.home}</a>
+      <a href={localizedPath("en", "#projects")} class="btn-secondary">{en.projects}</a>
+    </div>
+  </section>
+</BaseLayout>

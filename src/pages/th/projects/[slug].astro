@@ -1,0 +1,16 @@
+---
+// One static page per project (th), generated from src/data/projects.ts.
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProjectDetail from "../../../components/ProjectDetail.astro";
+import { projects, type Project } from "../../../data/projects";
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+---
+
+<BaseLayout lang="th" pageTitle={project.name} description={project.summary.th} current="projects" ogCard={project.slug}>
+  <ProjectDetail project={project} lang="th" />
+</BaseLayout>

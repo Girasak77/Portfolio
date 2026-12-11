@@ -1,0 +1,12 @@
+---
+// Printable resume (th). Content comes from src/data, so it always matches the site.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Resume from "../../components/Resume.astro";
+import { useTranslations } from "../../i18n/utils";
+
+const t = useTranslations("th");
+---
+
+<BaseLayout lang="th" pageTitle={t.resume.title} current="resume">
+  <Resume lang="th" />
+</BaseLayout>

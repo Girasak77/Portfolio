@@ -12,11 +12,5 @@ export default defineConfig({
     resolve: {
       preserveSymlinks: true,
     },
-    optimizeDeps: {
-      disabled: true,
-      esbuildOptions: {
-        preserveSymlinks: true,
-      },
-    },
   },
 });

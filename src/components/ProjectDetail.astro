@@ -1,0 +1,228 @@
+---
+// Full project page, shared by /projects/[slug] and /th/projects/[slug].
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import { projects, statusStyles, type Project } from "../data/projects";
+import { projectDetails } from "../data/project-details";
+import { type Lang, l, localizedPath, useTranslations } from "../i18n/utils";
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+const details = projectDetails[project.slug];
+const index = projects.findIndex((p) => p.slug === project.slug);
+const prev = projects[(index - 1 + projects.length) % projects.length];
+const next = projects[(index + 1) % projects.length];
+const number = String(index + 1).padStart(2, "0");
+const projectHref = (slug: string) => localizedPath(lang, `projects/${slug}/`);
+---
+
+<article class="mx-auto max-w-7xl px-6 pb-20 pt-10 md:px-10 md:pb-28 md:pt-16">
+  <a href={localizedPath(lang, "#projects")} class="hero-in inline-flex items-center gap-2 text-sm font-bold text-stone-400 transition hover:text-gold">
+    <Icon name="arrowRight" class="h-4 w-4 rotate-180" />
+    {t.projects.back}
+  </a>
+
+  <!-- Header -->
+  <!-- Header effects: drifting glow orb, counter-rotating rings, cursor spotlight + parallax, title shine. -->
+  <header data-project-hero class:list={["project-hero hero-in relative mt-8 overflow-hidden rounded-sm border border-white/10 bg-gradient-to-br p-7 pt-20 sm:pt-7 md:p-12", project.accent]} style="--delay:80ms">
+    <div class="ph-orb" aria-hidden="true"></div>
+    <div class="ph-spotlight" aria-hidden="true"></div>
+    <div class="ph-grid" aria-hidden="true"></div>
+    <div class="ph-rings" aria-hidden="true">
+      <span class="ph-ring"></span>
+      <span class="ph-ring-dashed"></span>
+    </div>
+    <span class="ph-number absolute right-7 top-6 font-display text-4xl text-cream/40 md:right-12 md:top-10 md:text-6xl" aria-hidden="true">{number}</span>
+    <div class="relative max-w-3xl">
+      <div class="flex flex-wrap items-center gap-2">
+        <p class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-300">{l(project.category, lang)}</p>
+        {
+          project.status && (
+            <span class:list={["inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold", statusStyles[project.status]]}>
+              {project.status !== "experimental" && <span class="status-ping" aria-hidden="true" />}
+              {t.projects.status[project.status]}
+            </span>
+          )
+        }
+      </div>
+      <h1 class="ph-title mt-4 font-display text-4xl font-bold tracking-[-.04em] text-cream md:text-6xl">{project.name}</h1>
+      <p class="mt-5 text-lg leading-8 text-stone-200">{l(project.summary, lang)}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        {
+          project.demoUrl && (
+            <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+              <Icon name="external" class="h-4 w-4" />
+              {t.projects.demo}
+              <span class="sr-only">{t.projects.newTab}</span>
+            </a>
+          )
+        }
+        {
+          project.repoUrl && (
+            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary bg-ink/40">
+              <Icon name="github" class="h-4 w-4" />
+              {t.projects.repo}
+              <span class="sr-only">{t.projects.newTab}</span>
+            </a>
+          )
+        }
+        {
+          !project.repoUrl && project.privateRepo && (
+            <span class="inline-flex items-center gap-2 rounded-sm border border-white/15 bg-ink/40 px-4 py-2.5 text-sm text-stone-300">
+              <Icon name="lock" class="h-4 w-4" />
+              {t.projects.privateRepo}
+            </span>
+          )
+        }
+      </div>
+    </div>
+  </header>
+
+  {
+    project.image && (
+      <div class="reveal mt-8 overflow-hidden rounded-sm border border-white/10">
+        <Image src={project.image} alt={`${project.name} screenshot`} widths={[640, 1024, 1400]} sizes="(min-width: 1280px) 80rem, 95vw" class="w-full" />
+      </div>
+    )
+  }
+
+  <div class="mt-12 grid gap-10 lg:grid-cols-[1.4fr_.6fr] lg:gap-14">
+    <!-- Main content -->
+    <div class="space-y-12">
+      <section class="reveal" aria-labelledby="overview">
+        <h2 id="overview" class="eyebrow">{t.projects.overview}</h2>
+        <div class="mt-4 space-y-4 text-base leading-8 text-stone-300">
+          {details ? l(details.overview, lang).map((p) => <p>{p}</p>) : <p>{l(project.summary, lang)}</p>}
+        </div>
+        {!details && <p class="mt-4 text-sm text-stone-500">{t.projects.limitedNote}</p>}
+        {
+          project.note && (
+            <div class="mt-6 border-l-2 border-gold/50 pl-4">
+              <p class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.projects.background}</p>
+              <p class="mt-1.5 leading-7 text-stone-300">{l(project.note, lang)}</p>
+            </div>
+          )
+        }
+      </section>
+
+      <section class="reveal" aria-labelledby="scope">
+        <h2 id="scope" class="eyebrow">{t.projects.scope}</h2>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {
+            project.scope.map((item, n) => (
+              <li class="card fx-card group !p-5">
+                <div class="flex items-center gap-3">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-sm border border-gold/30 bg-gold/10 font-display text-xs text-gold transition group-hover:bg-gold group-hover:text-ink">
+                    {String(n + 1).padStart(2, "0")}
+                  </span>
+                  <h3 class="font-bold text-cream">{l(item.title, lang)}</h3>
+                </div>
+                <p class="mt-2.5 text-[15px] leading-6 text-stone-400">{l(item.text, lang)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        details?.architecture && (
+          <section class="reveal" aria-labelledby="architecture">
+            <h2 id="architecture" class="eyebrow">{t.projects.architecture}</h2>
+            <ol class="mt-4 space-y-3">
+              {l(details.architecture, lang).map((item, i) => (
+                <li class="flex gap-4 border-b border-white/8 pb-3 text-[15px] leading-7 text-stone-300">
+                  <span class="font-display text-sm text-gold">{String(i + 1).padStart(2, "0")}</span>
+                  {item}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        details?.highlights && (
+          <section class="reveal" aria-labelledby="highlights">
+            <h2 id="highlights" class="eyebrow">{t.projects.highlights}</h2>
+            <ul class="mt-4 space-y-3">
+              {l(details.highlights, lang).map((item) => (
+                <li class="flex gap-3 text-[15px] leading-7 text-stone-300">
+                  <Icon name="arrowRight" class="mt-1.5 h-4 w-4 shrink-0 text-gold" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="reveal lg:sticky lg:top-24 lg:self-start">
+      <dl class="card space-y-5">
+        <div>
+          <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.projects.categoryLabel}</dt>
+          <dd class="mt-1.5 text-cream">{l(project.category, lang)}</dd>
+        </div>
+        {
+          project.status && (
+            <div>
+              <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.projects.statusLabel}</dt>
+              <dd class="mt-1.5 text-cream">{t.projects.status[project.status]}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt class="text-[11px] font-bold uppercase tracking-[.16em] text-stone-500">{t.projects.stack}</dt>
+          <dd class="mt-2.5">
+            <ul class="flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => <li class="chip chip-core">{tech}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <!-- Prev / next -->
+  <nav class="reveal mt-16 grid gap-4 border-t border-white/10 pt-8 sm:grid-cols-2" aria-label={t.projects.back}>
+    <a href={projectHref(prev.slug)} class="card fx-card fx-lift group">
+      <span class="text-xs text-stone-500">← {t.projects.prev}</span>
+      <span class="mt-1 block font-display text-xl font-bold text-cream group-hover:text-gold">{prev.name}</span>
+    </a>
+    <a href={projectHref(next.slug)} class="card fx-card fx-lift group sm:text-right">
+      <span class="text-xs text-stone-500">{t.projects.next} →</span>
+      <span class="mt-1 block font-display text-xl font-bold text-cream group-hover:text-gold">{next.name}</span>
+    </a>
+  </nav>
+</article>
+
+<script is:inline>
+  // Cursor spotlight + gentle parallax for the project header. Skipped for reduced motion and touch-only devices.
+  (() => {
+    const hero = document.querySelector("[data-project-hero]");
+    if (!hero || matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+    let frame = 0;
+    hero.addEventListener("pointermove", (e) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        hero.style.setProperty("--sx", `${x * 100}%`);
+        hero.style.setProperty("--sy", `${y * 100}%`);
+        hero.style.setProperty("--px", (x - 0.5).toFixed(3));
+        hero.style.setProperty("--py", (y - 0.5).toFixed(3));
+      });
+    });
+    hero.addEventListener("pointerleave", () => {
+      hero.style.setProperty("--px", "0");
+      hero.style.setProperty("--py", "0");
+    });
+  })();
+</script>

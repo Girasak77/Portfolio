@@ -1,27 +1,12 @@
 ---
-// English contact page: mirrors the Thai contact page and keeps the same contact email.
+// Standalone /contact page (en). Reuses the same section component as the home page.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ContactForm from "../components/ContactForm.astro";
+import Contact from "../components/sections/Contact.astro";
+import { useTranslations } from "../i18n/utils";
+
+const t = useTranslations("en");
 ---
 
-<BaseLayout title="Contact - Jeerasak"
-  ><section class="mx-auto max-w-7xl px-6 pt-16 md:px-10 md:pt-24">
-    <p class="eyebrow">04 / Let’s work together</p><div
-      class="mt-5 grid gap-14 lg:grid-cols-2"
-    >
-      <div>
-        <h1 class="section-title">Let’s build a project together</h1><p
-          class="mt-7 max-w-md leading-7 text-stone-400"
-        >
-          I am open to internship opportunities, junior web development work,
-          and practical projects where I can contribute to frontend, backend,
-          and database tasks while continuing to grow as a developer.
-        </p><a
-          href="mailto:giresnext@gmail.com"
-          class="mt-10 block font-display text-2xl text-gold underline decoration-gold/30 underline-offset-8"
-          >giresnext@gmail.com</a>
-      </div>
-      <ContactForm />
-    </div>
-  </section></BaseLayout
->
+<BaseLayout lang="en" pageTitle={t.meta.pages.contact} current="contact">
+  <Contact lang="en" headingLevel="h1" />
+</BaseLayout>
