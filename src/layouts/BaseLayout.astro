@@ -209,7 +209,7 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
                 <svg class="menu-open h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
                 <svg class="menu-close hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
               </summary>
-              <nav class="absolute right-0 top-12 w-60 rounded-sm border border-white/10 bg-panel p-2 shadow-2xl" aria-label={t.nav.primaryAria}>
+              <nav class="mobile-panel absolute right-0 top-12 w-60 rounded-sm border border-white/10 bg-panel p-2 shadow-2xl" aria-label={t.nav.primaryAria}>
                 <ul>
                   {
                     navItems.map((item) => (
@@ -226,7 +226,10 @@ const showCounter = Boolean(counterCode) || import.meta.env.DEV;
                   }
                 </ul>
                 <button type="button" class="mt-1 flex w-full items-center justify-between rounded-sm border-t border-white/10 px-4 py-3 font-bold text-stone-300 hover:bg-white/5 hover:text-gold sm:hidden" data-theme-toggle aria-label={t.nav.themeAria} aria-pressed="false">
-                  {t.nav.theme}
+                  <span class="flex items-center gap-2.5">
+                    <Icon name="sun" class="theme-sun-sm h-4 w-4 text-gold" />
+                    {t.nav.theme}
+                  </span>
                   <span class="theme-switch" aria-hidden="true"><span></span></span>
                 </button>
               </nav>
